@@ -61,6 +61,20 @@ public class TestPageLocatorQuery {
   }
 
   @PlaywrightTest
+  void shouldMatchRegexWithASlash(Page page) {
+    // https://github.com/microsoft/playwright-java/issues/2093
+    page.setContent("<button title='km/h' data-testid='km/h'>Speed in km/h</button><img alt='km/h'><input placeholder='km/h'>");
+    assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(Pattern.compile("km/h")))).hasText("Speed in km/h");
+    assertThat(page.getByTitle(Pattern.compile("km/h"))).hasText("Speed in km/h");
+    assertThat(page.getByTestId(Pattern.compile("km/h"))).hasText("Speed in km/h");
+    assertThat(page.getByAltText(Pattern.compile("km/h"))).hasCount(1);
+    assertThat(page.getByPlaceholder(Pattern.compile("km/h"))).hasCount(1);
+    assertThat(page.getByText(Pattern.compile("km/h"))).hasText("Speed in km/h");
+    assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(Pattern.compile("km\\/h")))).hasCount(1);
+    assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(Pattern.compile("km[/]h")))).hasCount(1);
+  }
+
+  @PlaywrightTest
   void shouldFilterByTextWithAmpersand(Page page) {
     page.setContent("<div>Save & Continue</div>");
     assertEquals("Save & Continue", page.locator("div",

@@ -363,7 +363,28 @@ public final class StringUtils {
 
   // java: String(re) of a JS RegExp.
   private static String toJsRegExp(Pattern pattern) {
-    return "/" + pattern.pattern() + "/" + toJsRegexFlags(pattern);
+    return "/" + escapeRegExpSource(pattern.pattern()) + "/" + toJsRegexFlags(pattern);
+  }
+
+  // java: RegExp.prototype.source escapes '/' outside character classes.
+  private static String escapeRegExpSource(String source) {
+    StringBuilder result = new StringBuilder(source.length());
+    boolean inClass = false;
+    for (int i = 0; i < source.length(); i++) {
+      char c = source.charAt(i);
+      if (c == '\\' && i + 1 < source.length()) {
+        result.append(c).append(source.charAt(++i));
+        continue;
+      }
+      if (c == '[')
+        inClass = true;
+      else if (c == ']')
+        inClass = false;
+      else if (c == '/' && !inClass)
+        result.append('\\');
+      result.append(c);
+    }
+    return result.toString();
   }
 
   // java: the \s character class of a JS RegExp.
